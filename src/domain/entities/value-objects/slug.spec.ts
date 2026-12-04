@@ -1,4 +1,3 @@
-import { test, expect } from 'vitest'
 import { Slug } from './slug'
 
 test('createFromText should create a slug from text', () => {

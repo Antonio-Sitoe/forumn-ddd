@@ -16,7 +16,7 @@ export class AnswerQuestionUseCase {
   }
 
   async execute({ content, instructorId, questionId }: AnswerQuestionRequest) {
-    const answer = new Answer({
+    const answer = Answer.create({
       content,
       authorId: new UniqueEntityId(instructorId),
       questionId: new UniqueEntityId(questionId),
