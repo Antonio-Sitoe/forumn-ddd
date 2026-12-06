@@ -4,6 +4,8 @@ const fakeAnswerRepository = {
   create: async (answer: any) => {
     return Promise.resolve()
   },
+  findById: async () => null,
+  delete: async () => Promise.resolve(),
 }
 
 test('create an answer', async () => {

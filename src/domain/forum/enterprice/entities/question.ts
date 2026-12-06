@@ -1,9 +1,10 @@
 import { Entity } from '@/core/entities/entities'
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
+import { Slug } from './value-objects/slug'
 
-interface QuestionProps {
+export interface QuestionProps {
   title: string
-  slug: string
+  slug: Slug
   content: string
   authorId: UniqueEntityId
   bestAnswerId?: UniqueEntityId
@@ -24,7 +25,7 @@ export class Question extends Entity<QuestionProps> {
     return this.props.slug
   }
 
-  set slug(slug: string) {
+  set slug(slug: Slug) {
     this.props.slug = slug
   }
 

@@ -7,6 +7,7 @@
     "build": "tsc && tsc-alias",
     "start": "tsx src/main.ts",
     "dev": "tsx watch src/main.ts",
+    "lint": "eslint .",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -19,10 +20,19 @@
     "node": ">=22.18.0"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/eslint-parser": "^8.1.5",
+    "@eslint/js": "^10.0.1",
+    "@faker-js/faker": "^10.6.0",
     "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "tsc-alias": "^1.9.12",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "faker": "^6.6.6"
   }
 }

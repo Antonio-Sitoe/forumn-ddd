@@ -14,7 +14,6 @@
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
-    "erasableSyntaxOnly": true,
     "rewriteRelativeImportExtensions": true
   },
   "include": ["src/**/*.ts"],

@@ -1,5 +1,5 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
-import { Answer } from '../entities/answer'
+import { Answer } from '../../enterprice/entities/answer'
 import { AnswerRepository } from '../repositories/answer-repository'
 
 interface AnswerQuestionRequest {
@@ -9,11 +9,7 @@ interface AnswerQuestionRequest {
 }
 
 export class AnswerQuestionUseCase {
-  private answerRepository: AnswerRepository
-
-  constructor(answerRepository: AnswerRepository) {
-    this.answerRepository = answerRepository
-  }
+  constructor(private answerRepository: AnswerRepository) {}
 
   async execute({ content, instructorId, questionId }: AnswerQuestionRequest) {
     const answer = Answer.create({
