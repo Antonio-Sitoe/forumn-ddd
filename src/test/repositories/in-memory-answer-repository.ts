@@ -7,6 +7,25 @@ export class InMemoryAnswerRepository implements AnswerRepository {
   async create(answer: Answer): Promise<void> {
     this.answers.push(answer)
   }
+  async findMany(
+    questionId: string,
+    { page }: { page: number },
+  ): Promise<Answer[]> {
+    const start = (page - 1) * 10
+    const end = start + 10
+    return this.answers
+      .filter((answer) => answer.questionId.toString() === questionId)
+      .slice(start, end)
+  }
+
+  async save(answer: Answer): Promise<void> {
+    const index = this.answers.findIndex(
+      (q) => q.id.toString() === answer.id.toString(),
+    )
+    if (index !== -1) {
+      this.answers[index] = answer
+    }
+  }
 
   async findById(id: string): Promise<Answer | null> {
     const answer = this.answers.find((answer) => answer.id.toString() === id)

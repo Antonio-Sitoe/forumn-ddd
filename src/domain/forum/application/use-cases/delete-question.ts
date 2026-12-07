@@ -17,5 +17,6 @@ export class DeleteQuestionUseCase {
       throw new Error('Not authorized to delete this question')
     }
     await this.questionRepository.delete(question)
+    return {}
   }
 }
