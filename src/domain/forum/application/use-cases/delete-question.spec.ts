@@ -1,5 +1,5 @@
 import { InMemoryQuestionRepository } from '@/test/repositories/in-memory-question-repository'
-import { makeQuestion } from '../../enterprice/entities/factories/make-question'
+import { makeQuestion } from '@/test/repositories/factories/make-question'
 import { DeleteQuestionUseCase } from './delete-question'
 
 let inMemoryQuestionRepository: InMemoryQuestionRepository

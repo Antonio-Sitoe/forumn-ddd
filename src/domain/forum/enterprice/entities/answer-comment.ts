@@ -4,7 +4,7 @@ import {
 } from '@/domain/forum/enterprice/entities/comment'
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 
-interface AnswerCommentProps extends CommentProps {
+export interface AnswerCommentProps extends CommentProps {
   answerId: UniqueEntityId
 }
 

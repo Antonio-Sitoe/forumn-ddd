@@ -1,6 +1,6 @@
 import { InMemoryQuestionRepository } from '@/test/repositories/in-memory-question-repository'
 import { GetQuestionBySlugUseCase } from './get-question-by-slug'
-import { makeQuestion } from '../../enterprice/entities/factories/make-question'
+import { makeQuestion } from '@/test/repositories/factories/make-question'
 import { Slug } from '../../enterprice/entities/value-objects/slug'
 
 let inMemoryQuestionRepository: InMemoryQuestionRepository

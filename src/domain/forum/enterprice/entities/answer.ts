@@ -1,7 +1,7 @@
 import { Entity } from '@/core/entities/entities'
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 
-interface AnswerProps {
+export interface AnswerProps {
   content: string
   authorId: UniqueEntityId
   questionId: UniqueEntityId
