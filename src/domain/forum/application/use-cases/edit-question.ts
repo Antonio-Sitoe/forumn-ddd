@@ -1,11 +1,13 @@
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { Question } from '../../enterprise/entities/question'
 import { QuestionRepository } from '../repositories/question-repository'
-import { Question } from '@/domain/forum/enterprice/entities/question'
 
 interface EditQuestionRequest {
   questionId: string
   authorId: string
-  content: string
   title: string
+  content: string
 }
 
 interface EditQuestionResponse {
@@ -18,19 +20,20 @@ export class EditQuestionUseCase {
   async execute({
     questionId,
     authorId,
-    content,
     title,
+    content,
   }: EditQuestionRequest): Promise<EditQuestionResponse> {
     const question = await this.questionRepository.findById(questionId)
     if (!question) {
-      throw new Error('Question not found')
-    }
-    if (question.authorId.toString() !== authorId) {
-      throw new Error('Not authorized to edit this question')
+      throw new ResourceNotFoundError('Question')
     }
 
-    question.content = content
+    if (question.authorId.toString() !== authorId) {
+      throw new NotAllowedError()
+    }
+
     question.title = title
+    question.content = content
 
     await this.questionRepository.save(question)
 

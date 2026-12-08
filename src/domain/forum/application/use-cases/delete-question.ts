@@ -1,3 +1,5 @@
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { QuestionRepository } from '../repositories/question-repository'
 
 interface DeleteQuestionRequest {
@@ -5,18 +7,23 @@ interface DeleteQuestionRequest {
   authorId: string
 }
 
-export class DeleteQuestionUseCase {
-  constructor(private questionRepository: QuestionRepository) {}
+type DeleteQuestionResponse = Record<string, never>
 
-  async execute({ questionId, authorId }: DeleteQuestionRequest) {
-    const question = await this.questionRepository.findById(questionId)
-    if (!question) {
-      throw new Error('Question not found')
+export class DeleteQuestionUseCase {
+  constructor(private repository: QuestionRepository) {}
+
+  async execute({ questionId, authorId }: DeleteQuestionRequest): Promise<DeleteQuestionResponse> {
+    const item = await this.repository.findById(questionId)
+    if (!item) {
+      throw new ResourceNotFoundError('Question')
     }
-    if (question.authorId.toString() !== authorId) {
-      throw new Error('Not authorized to delete this question')
+
+    if (item.authorId.toString() !== authorId) {
+      throw new NotAllowedError()
     }
-    await this.questionRepository.delete(question)
+
+    await this.repository.delete(item)
+
     return {}
   }
 }

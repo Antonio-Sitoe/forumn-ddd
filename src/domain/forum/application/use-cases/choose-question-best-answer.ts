@@ -1,14 +1,16 @@
-import { QuestionRepository } from '../repositories/question-repository'
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { Question } from '../../enterprise/entities/question'
 import { AnswerRepository } from '../repositories/answer-repository'
-import { Question } from '@/domain/forum/enterprice/entities/question'
+import { QuestionRepository } from '../repositories/question-repository'
 
-export interface ChooseQuestionBestAnswerRequest {
+interface ChooseQuestionBestAnswerRequest {
   questionId: string
   answerId: string
   authorId: string
 }
 
-export interface ChooseQuestionBestAnswerResponse {
+interface ChooseQuestionBestAnswerResponse {
   question: Question
 }
 
@@ -24,21 +26,21 @@ export class ChooseQuestionBestAnswerUseCase {
     authorId,
   }: ChooseQuestionBestAnswerRequest): Promise<ChooseQuestionBestAnswerResponse> {
     const answer = await this.answerRepository.findById(answerId)
-
     if (!answer) {
-      throw new Error('Answer not found')
+      throw new ResourceNotFoundError('Answer')
     }
 
     const question = await this.questionRepository.findById(questionId)
-
     if (!question) {
-      throw new Error('Question not found')
+      throw new ResourceNotFoundError('Question')
+    }
+
+    if (!answer.questionId.equals(question.id)) {
+      throw new NotAllowedError('Answer does not belong to this question')
     }
 
     if (question.authorId.toString() !== authorId) {
-      throw new Error(
-        'Not authorized to choose the best answer for this question',
-      )
+      throw new NotAllowedError()
     }
 
     question.bestAnswerId = answer.id

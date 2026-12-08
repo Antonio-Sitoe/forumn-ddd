@@ -19,14 +19,12 @@ export class Question extends Entity<QuestionProps> {
 
   set title(title: string) {
     this.props.title = title
+    this.props.slug = Slug.createFromText(title)
+    this.touch()
   }
 
   get slug() {
     return this.props.slug
-  }
-
-  set slug(slug: Slug) {
-    this.props.slug = slug
   }
 
   get content() {
@@ -35,14 +33,11 @@ export class Question extends Entity<QuestionProps> {
 
   set content(content: string) {
     this.props.content = content
+    this.touch()
   }
 
   get authorId() {
     return this.props.authorId
-  }
-
-  set authorId(authorId: UniqueEntityId) {
-    this.props.authorId = authorId
   }
 
   get bestAnswerId() {
@@ -55,40 +50,35 @@ export class Question extends Entity<QuestionProps> {
     } else {
       this.props.bestAnswerId = bestAnswerId
     }
+    this.touch()
   }
 
   get createdAt() {
     return this.props.createdAt
   }
 
-  set createdAt(createdAt: Date) {
-    this.props.createdAt = createdAt
-  }
-
   get updatedAt() {
     return this.props.updatedAt
   }
 
-  set updatedAt(updatedAt: Date | undefined) {
-    if (updatedAt === undefined) {
-      delete this.props.updatedAt
-    } else {
-      this.props.updatedAt = updatedAt
-    }
+  private touch() {
+    this.props.updatedAt = new Date()
   }
 
-  // create a static create function
   static create(
-    props: Omit<QuestionProps, 'createdAt'> & { createdAt?: Date },
+    props: Omit<QuestionProps, 'createdAt' | 'slug'> & {
+      createdAt?: Date
+      slug?: Slug
+    },
     id?: UniqueEntityId,
   ) {
-    const question = new Question(
+    return new Question(
       {
         ...props,
+        slug: props.slug ?? Slug.createFromText(props.title),
         createdAt: props.createdAt ?? new Date(),
       },
       id,
     )
-    return question
   }
 }

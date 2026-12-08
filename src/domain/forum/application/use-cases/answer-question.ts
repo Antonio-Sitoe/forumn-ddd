@@ -1,5 +1,5 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
-import { Answer } from '../../enterprice/entities/answer'
+import { Answer } from '../../enterprise/entities/answer'
 import { AnswerRepository } from '../repositories/answer-repository'
 
 interface AnswerQuestionRequest {
@@ -8,18 +8,26 @@ interface AnswerQuestionRequest {
   content: string
 }
 
+interface AnswerQuestionResponse {
+  answer: Answer
+}
+
 export class AnswerQuestionUseCase {
   constructor(private answerRepository: AnswerRepository) {}
 
-  async execute({ content, instructorId, questionId }: AnswerQuestionRequest) {
+  async execute({
+    content,
+    instructorId,
+    questionId,
+  }: AnswerQuestionRequest): Promise<AnswerQuestionResponse> {
     const answer = Answer.create({
       content,
       authorId: new UniqueEntityId(instructorId),
       questionId: new UniqueEntityId(questionId),
-      createdAt: new Date(),
     })
 
     await this.answerRepository.create(answer)
-    return answer
+
+    return { answer }
   }
 }

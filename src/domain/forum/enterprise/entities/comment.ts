@@ -17,33 +17,22 @@ export abstract class Comment<
 
   set content(content: string) {
     this.props.content = content
+    this.touch()
   }
 
   get authorId() {
     return this.props.authorId
   }
 
-  set authorId(authorId: UniqueEntityId) {
-    this.props.authorId = authorId
-  }
-
   get createdAt() {
     return this.props.createdAt
-  }
-
-  set createdAt(createdAt: Date) {
-    this.props.createdAt = createdAt
   }
 
   get updatedAt() {
     return this.props.updatedAt
   }
 
-  set updatedAt(updatedAt: Date | undefined) {
-    if (updatedAt === undefined) {
-      delete this.props.updatedAt
-    } else {
-      this.props.updatedAt = updatedAt
-    }
+  protected touch() {
+    this.props.updatedAt = new Date()
   }
 }

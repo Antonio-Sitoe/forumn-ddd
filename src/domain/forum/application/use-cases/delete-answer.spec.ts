@@ -1,5 +1,5 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
-import { Answer } from '../../enterprice/entities/answer'
+import { Answer } from '../../enterprise/entities/answer'
 import { InMemoryAnswerRepository } from '@/test/repositories/in-memory-answer-repository'
 import { DeleteAnswerUseCase } from './delete-answer'
 

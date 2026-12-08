@@ -1,12 +1,12 @@
-import { Answer } from '@/domain/forum/enterprice/entities/answer'
+import { Answer } from '@/domain/forum/enterprise/entities/answer'
 import { AnswerRepository } from '../repositories/answer-repository'
 
-export interface FetchQuestionAnswersRequest {
+interface FetchQuestionAnswersRequest {
   page: number
   questionId: string
 }
 
-export interface FetchQuestionAnswersResponse {
+interface FetchQuestionAnswersResponse {
   answers: Answer[]
 }
 

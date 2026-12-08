@@ -1,7 +1,7 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 import { InMemoryAnswerRepository } from '@/test/repositories/in-memory-answer-repository'
 import { InMemoryAnswerCommentsRepository } from '@/test/repositories/in-memory-answer-comments-repository'
-import { Answer } from '../../enterprice/entities/answer'
+import { Answer } from '../../enterprise/entities/answer'
 import { CommentOnAnswer } from './comment-on-answer'
 
 describe('CommentOnAnswer', () => {

@@ -1,25 +1,28 @@
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { QuestionCommentRepository } from '../repositories/question-comment-repository'
 
-interface DeleteQuestionCommentUseCaseRequest {
-  authorId: string
+interface DeleteQuestionCommentRequest {
   commentId: string
+  authorId: string
 }
 
-export class DeleteQuestionCommentUseCase {
-  constructor(
-    private questionCommentRepository: QuestionCommentRepository,
-  ) {}
+type DeleteQuestionCommentResponse = Record<string, never>
 
-  async execute({ authorId, commentId }: DeleteQuestionCommentUseCaseRequest) {
-    const questionComment =
-      await this.questionCommentRepository.findById(commentId)
-    if (!questionComment) {
-      throw new Error('Comment not found')
+export class DeleteQuestionCommentUseCase {
+  constructor(private repository: QuestionCommentRepository) {}
+
+  async execute({ commentId, authorId }: DeleteQuestionCommentRequest): Promise<DeleteQuestionCommentResponse> {
+    const item = await this.repository.findById(commentId)
+    if (!item) {
+      throw new ResourceNotFoundError('Comment')
     }
-    if (questionComment.authorId.toString() !== authorId) {
-      throw new Error('Not authorized')
+
+    if (item.authorId.toString() !== authorId) {
+      throw new NotAllowedError()
     }
-    await this.questionCommentRepository.delete(questionComment)
+
+    await this.repository.delete(item)
 
     return {}
   }

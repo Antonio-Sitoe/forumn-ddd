@@ -1,6 +1,6 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 import { InMemoryQuestionCommentsRepository } from '@/test/repositories/in-memory-question-comments-repository'
-import { QuestionComment } from '../../enterprice/entities/question-comment'
+import { QuestionComment } from '../../enterprise/entities/question-comment'
 import { DeleteQuestionCommentUseCase } from './delete-question-comment'
 
 describe('DeleteQuestionCommentUseCase', () => {

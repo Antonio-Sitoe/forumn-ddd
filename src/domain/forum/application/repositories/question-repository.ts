@@ -1,5 +1,5 @@
 import { PaginationParams } from '@/core/repositories/interfaces/pagination'
-import { Question } from '../../enterprice/entities/question'
+import { Question } from '../../enterprise/entities/question'
 
 export interface QuestionRepository {
   create(question: Question): Promise<void>
@@ -7,5 +7,5 @@ export interface QuestionRepository {
   findBySlug(slug: string): Promise<Question | null>
   delete(question: Question): Promise<void>
   save(question: Question): Promise<void>
-  findMany(props: PaginationParams): Promise<Question[]>
+  findMany(params: PaginationParams): Promise<Question[]>
 }

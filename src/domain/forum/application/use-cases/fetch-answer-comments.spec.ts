@@ -1,6 +1,6 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 import { InMemoryAnswerCommentsRepository } from '@/test/repositories/in-memory-answer-comments-repository'
-import { AnswerComment } from '../../enterprice/entities/answer-comment'
+import { AnswerComment } from '../../enterprise/entities/answer-comment'
 import { FetchAnswerCommentsUseCase } from './fetch-answer-comment'
 
 describe('FetchAnswerCommentsUseCase', () => {

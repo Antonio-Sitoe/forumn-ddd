@@ -3,7 +3,7 @@ import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 import {
   AnswerComment,
   AnswerCommentProps,
-} from '@/domain/forum/enterprice/entities/answer-comment'
+} from '@/domain/forum/enterprise/entities/answer-comment'
 
 export function makeAnswerComment(
   override: Partial<AnswerCommentProps> = {},

@@ -1,12 +1,12 @@
-import { QuestionComment } from '../../enterprice/entities/question-comment'
+import { QuestionComment } from '../../enterprise/entities/question-comment'
 import { QuestionCommentRepository } from '../repositories/question-comment-repository'
 
-export interface FetchQuestionCommentsRequest {
-  page: number
+interface FetchQuestionCommentsRequest {
   questionId: string
+  page: number
 }
 
-export interface FetchQuestionCommentsResponse {
+interface FetchQuestionCommentsResponse {
   questionComments: QuestionComment[]
 }
 
@@ -14,13 +14,14 @@ export class FetchQuestionCommentsUseCase {
   constructor(private questionCommentRepository: QuestionCommentRepository) {}
 
   async execute({
-    page,
     questionId,
+    page,
   }: FetchQuestionCommentsRequest): Promise<FetchQuestionCommentsResponse> {
     const questionComments = await this.questionCommentRepository.findMany(
       questionId,
       { page },
     )
+
     return { questionComments }
   }
 }

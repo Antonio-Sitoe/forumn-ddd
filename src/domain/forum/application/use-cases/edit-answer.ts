@@ -1,5 +1,7 @@
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { Answer } from '../../enterprise/entities/answer'
 import { AnswerRepository } from '../repositories/answer-repository'
-import { Answer } from '@/domain/forum/enterprice/entities/answer'
 
 interface EditAnswerRequest {
   answerId: string
@@ -12,24 +14,21 @@ interface EditAnswerResponse {
 }
 
 export class EditAnswerUseCase {
-  constructor(private answerRepository: AnswerRepository) {}
+  constructor(private repository: AnswerRepository) {}
 
-  async execute({
-    answerId,
-    authorId,
-    content,
-  }: EditAnswerRequest): Promise<EditAnswerResponse> {
-    const answer = await this.answerRepository.findById(answerId)
+  async execute({ answerId, authorId, content }: EditAnswerRequest): Promise<EditAnswerResponse> {
+    const answer = await this.repository.findById(answerId)
     if (!answer) {
-      throw new Error('Answer not found')
+      throw new ResourceNotFoundError('Answer')
     }
+
     if (answer.authorId.toString() !== authorId) {
-      throw new Error('Not authorized to edit this answer')
+      throw new NotAllowedError()
     }
 
     answer.content = content
 
-    await this.answerRepository.save(answer)
+    await this.repository.save(answer)
 
     return { answer }
   }

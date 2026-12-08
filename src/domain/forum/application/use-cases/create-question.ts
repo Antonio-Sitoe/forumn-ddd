@@ -1,27 +1,33 @@
-import { Question } from '../../enterprice/entities/question'
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
+import { Question } from '../../enterprise/entities/question'
 import { QuestionRepository } from '../repositories/question-repository'
-import { Slug } from '../../enterprice/entities/value-objects/slug'
 
 interface CreateQuestionRequest {
+  authorId: string
   title: string
   content: string
-  authorId: string
+}
+
+interface CreateQuestionResponse {
+  question: Question
 }
 
 export class CreateQuestionUseCase {
   constructor(private questionRepository: QuestionRepository) {}
 
-  async execute({ title, content, authorId }: CreateQuestionRequest) {
+  async execute({
+    authorId,
+    title,
+    content,
+  }: CreateQuestionRequest): Promise<CreateQuestionResponse> {
     const question = Question.create({
+      authorId: new UniqueEntityId(authorId),
       title,
       content,
-      authorId: new UniqueEntityId(authorId),
-      createdAt: new Date(),
-      slug: Slug.createFromText(title),
     })
 
     await this.questionRepository.create(question)
-    return question
+
+    return { question }
   }
 }

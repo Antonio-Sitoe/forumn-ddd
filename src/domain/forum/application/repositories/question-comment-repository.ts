@@ -1,5 +1,5 @@
 import { PaginationParams } from '@/core/repositories/interfaces/pagination'
-import { QuestionComment } from '../../enterprice/entities/question-comment'
+import { QuestionComment } from '../../enterprise/entities/question-comment'
 
 export interface QuestionCommentRepository {
   create(questionComment: QuestionComment): Promise<void>
@@ -8,5 +8,6 @@ export interface QuestionCommentRepository {
     questionId: string,
     params: PaginationParams,
   ): Promise<QuestionComment[]>
-  delete(QuestionComment: QuestionComment): Promise<void>
+  save(questionComment: QuestionComment): Promise<void>
+  delete(questionComment: QuestionComment): Promise<void>
 }

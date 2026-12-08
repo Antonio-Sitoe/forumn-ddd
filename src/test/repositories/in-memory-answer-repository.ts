@@ -1,40 +1,39 @@
-import { Answer } from '@/domain/forum/enterprice/entities/answer'
+import {
+  PaginationParams,
+  PER_PAGE,
+} from '@/core/repositories/interfaces/pagination'
+import { Answer } from '@/domain/forum/enterprise/entities/answer'
 import { AnswerRepository } from '@/domain/forum/application/repositories/answer-repository'
 
 export class InMemoryAnswerRepository implements AnswerRepository {
-  private answers: Answer[] = []
+  public items: Answer[] = []
 
   async create(answer: Answer): Promise<void> {
-    this.answers.push(answer)
-  }
-  async findMany(
-    questionId: string,
-    { page }: { page: number },
-  ): Promise<Answer[]> {
-    const start = (page - 1) * 10
-    const end = start + 10
-    return this.answers
-      .filter((answer) => answer.questionId.toString() === questionId)
-      .slice(start, end)
-  }
-
-  async save(answer: Answer): Promise<void> {
-    const index = this.answers.findIndex(
-      (q) => q.id.toString() === answer.id.toString(),
-    )
-    if (index !== -1) {
-      this.answers[index] = answer
-    }
+    this.items.push(answer)
   }
 
   async findById(id: string): Promise<Answer | null> {
-    const answer = this.answers.find((answer) => answer.id.toString() === id)
-    return answer ?? null
+    return this.items.find((item) => item.id.toString() === id) ?? null
+  }
+
+  async findMany(
+    questionId: string,
+    { page }: PaginationParams,
+  ): Promise<Answer[]> {
+    const start = (page - 1) * PER_PAGE
+    return this.items
+      .filter((item) => item.questionId.toString() === questionId)
+      .slice(start, start + PER_PAGE)
+  }
+
+  async save(answer: Answer): Promise<void> {
+    const index = this.items.findIndex((item) => item.id.equals(answer.id))
+    if (index !== -1) {
+      this.items[index] = answer
+    }
   }
 
   async delete(answer: Answer): Promise<void> {
-    this.answers = this.answers.filter(
-      (storedAnswer) => storedAnswer.id.toString() !== answer.id.toString(),
-    )
+    this.items = this.items.filter((item) => !item.id.equals(answer.id))
   }
 }

@@ -1,11 +1,11 @@
 import { QuestionRepository } from '../repositories/question-repository'
-import { Question } from '@/domain/forum/enterprice/entities/question'
+import { Question } from '@/domain/forum/enterprise/entities/question'
 
-export interface FetchRecentTopicsRequest {
+interface FetchRecentTopicsRequest {
   page: number
 }
 
-export interface FetchRecentTopicsResponse {
+interface FetchRecentTopicsResponse {
   questions: Question[]
 }
 

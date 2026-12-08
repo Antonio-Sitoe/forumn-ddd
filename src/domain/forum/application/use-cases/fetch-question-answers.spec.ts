@@ -1,5 +1,5 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
-import { Answer } from '@/domain/forum/enterprice/entities/answer'
+import { Answer } from '@/domain/forum/enterprise/entities/answer'
 import { InMemoryAnswerRepository } from '@/test/repositories/in-memory-answer-repository'
 import { FetchQuestionAnswersUseCase } from './fetch-question-answers'
 
