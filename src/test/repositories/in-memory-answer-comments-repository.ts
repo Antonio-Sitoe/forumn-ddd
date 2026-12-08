@@ -19,4 +19,17 @@ export class InMemoryAnswerCommentsRepository implements AnswerCommentRepository
     const comment = this.items.find((item) => item.id.toString() === commentId)
     return comment ?? null
   }
+
+  async findMany(
+    answerId: string,
+    params: { page: number },
+  ): Promise<AnswerComment[]> {
+    const page = params.page
+    const perPage = 10
+    const start = (page - 1) * perPage
+    const end = start + perPage
+    return this.items
+      .filter((item) => item.answerId.toString() === answerId)
+      .slice(start, end)
+  }
 }
