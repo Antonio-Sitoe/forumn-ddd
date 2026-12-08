@@ -1,27 +1,30 @@
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { Slug } from '@/domain/forum/enterprise/entities/value-objects/slug'
+import { makeQuestion } from '@/test/repositories/factories/make-question'
 import { InMemoryQuestionRepository } from '@/test/repositories/in-memory-question-repository'
 import { GetQuestionBySlugUseCase } from './get-question-by-slug'
-import { makeQuestion } from '@/test/repositories/factories/make-question'
-import { Slug } from '../../enterprise/entities/value-objects/slug'
 
-let inMemoryQuestionRepository: InMemoryQuestionRepository
+let questions: InMemoryQuestionRepository
 let sut: GetQuestionBySlugUseCase
 
 describe('GetQuestionBySlugUseCase', () => {
   beforeEach(() => {
-    inMemoryQuestionRepository = new InMemoryQuestionRepository()
-    sut = new GetQuestionBySlugUseCase(inMemoryQuestionRepository)
+    questions = new InMemoryQuestionRepository()
+    sut = new GetQuestionBySlugUseCase(questions)
   })
 
   it('gets a question by slug', async () => {
-    const newQuestion = makeQuestion({
-      slug: Slug.create('example-question'),
-    })
+    const newQuestion = makeQuestion({ slug: Slug.create('example-question') })
+    await questions.create(newQuestion)
 
-    await inMemoryQuestionRepository.create(newQuestion)
-
-    const { question } = await sut.execute('example-question')
+    const { question } = await sut.execute({ slug: 'example-question' })
 
     expect(question).toBe(newQuestion)
-    expect(question.id).toBeTruthy()
+  })
+
+  it('throws when no question has the slug', async () => {
+    await expect(
+      sut.execute({ slug: 'missing-slug' }),
+    ).rejects.toBeInstanceOf(ResourceNotFoundError)
   })
 })

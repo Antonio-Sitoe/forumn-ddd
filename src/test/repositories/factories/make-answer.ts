@@ -11,7 +11,6 @@ export function makeAnswer(
       authorId: new UniqueEntityId(),
       questionId: new UniqueEntityId(),
       content: faker.lorem.paragraph(),
-      createdAt: new Date(),
       ...override,
     },
     id,

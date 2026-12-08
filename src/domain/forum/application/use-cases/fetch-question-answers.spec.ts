@@ -1,48 +1,40 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
-import { Answer } from '@/domain/forum/enterprise/entities/answer'
+import { makeAnswer } from '@/test/repositories/factories/make-answer'
 import { InMemoryAnswerRepository } from '@/test/repositories/in-memory-answer-repository'
 import { FetchQuestionAnswersUseCase } from './fetch-question-answers'
 
-let inMemoryAnswerRepository: InMemoryAnswerRepository
+let answers: InMemoryAnswerRepository
 let sut: FetchQuestionAnswersUseCase
-
-function makeAnswer(questionId: string, content: string) {
-  return Answer.create({
-    authorId: new UniqueEntityId('instructor-1'),
-    questionId: new UniqueEntityId(questionId),
-    content,
-    createdAt: new Date(),
-  })
-}
 
 describe('FetchQuestionAnswersUseCase', () => {
   beforeEach(() => {
-    inMemoryAnswerRepository = new InMemoryAnswerRepository()
-    sut = new FetchQuestionAnswersUseCase(inMemoryAnswerRepository)
+    answers = new InMemoryAnswerRepository()
+    sut = new FetchQuestionAnswersUseCase(answers)
   })
 
   it('fetches the requested page of answers for the question', async () => {
-    const unrelatedAnswer = makeAnswer('question-2', 'Unrelated answer')
-    const answers = Array.from({ length: 11 }, (_, index) =>
-      makeAnswer('question-1', `Answer ${index + 1}`),
+    const questionId = new UniqueEntityId('question-1')
+    await answers.create(makeAnswer({ questionId: new UniqueEntityId('q-2') }))
+    const questionAnswers = Array.from({ length: 11 }, () =>
+      makeAnswer({ questionId }),
     )
-    await inMemoryAnswerRepository.create(unrelatedAnswer)
-
-    for (const answer of answers) {
-      await inMemoryAnswerRepository.create(answer)
+    for (const answer of questionAnswers) {
+      await answers.create(answer)
     }
 
     const firstPage = await sut.execute({ questionId: 'question-1', page: 1 })
     const secondPage = await sut.execute({ questionId: 'question-1', page: 2 })
 
-    expect(firstPage.answers).toHaveLength(10)
-    expect(firstPage.answers).toEqual(answers.slice(0, 10))
-    expect(secondPage.answers).toEqual([answers[10]])
+    expect(firstPage.answers).toEqual(questionAnswers.slice(0, 10))
+    expect(secondPage.answers).toEqual(questionAnswers.slice(10))
   })
 
   it('returns an empty list when the question has no answers', async () => {
-    const { answers } = await sut.execute({ questionId: 'question-1', page: 1 })
+    const { answers: result } = await sut.execute({
+      questionId: 'question-1',
+      page: 1,
+    })
 
-    expect(answers).toEqual([])
+    expect(result).toEqual([])
   })
 })

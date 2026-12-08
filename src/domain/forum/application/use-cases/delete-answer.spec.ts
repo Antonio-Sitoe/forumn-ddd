@@ -1,55 +1,44 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
-import { Answer } from '../../enterprise/entities/answer'
+import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { makeAnswer } from '@/test/repositories/factories/make-answer'
 import { InMemoryAnswerRepository } from '@/test/repositories/in-memory-answer-repository'
 import { DeleteAnswerUseCase } from './delete-answer'
 
-let inMemoryAnswerRepository: InMemoryAnswerRepository
+let repository: InMemoryAnswerRepository
 let sut: DeleteAnswerUseCase
-
-function makeAnswer(authorId: string) {
-  return Answer.create({
-    authorId: new UniqueEntityId(authorId),
-    questionId: new UniqueEntityId('question-1'),
-    content: 'This is an answer',
-    createdAt: new Date(),
-  })
-}
 
 describe('DeleteAnswerUseCase', () => {
   beforeEach(() => {
-    inMemoryAnswerRepository = new InMemoryAnswerRepository()
-    sut = new DeleteAnswerUseCase(inMemoryAnswerRepository)
+    repository = new InMemoryAnswerRepository()
+    sut = new DeleteAnswerUseCase(repository)
   })
 
-  it('deletes an answer', async () => {
-    const answer = makeAnswer('instructor-1')
-    const answerId = answer.id.toString()
-
-    await inMemoryAnswerRepository.create(answer)
-    await sut.execute({ answerId, authorId: 'instructor-1' })
+  it('deletes only the requested item when the author owns it', async () => {
+    const item = makeAnswer({ authorId: new UniqueEntityId('author-1') })
+    const other = makeAnswer({ authorId: new UniqueEntityId('author-1') })
+    await repository.create(item)
+    await repository.create(other)
 
     await expect(
-      inMemoryAnswerRepository.findById(answerId),
-    ).resolves.toBeNull()
+      sut.execute({ answerId: item.id.toString(), authorId: 'author-1' }),
+    ).resolves.toEqual({})
+    expect(repository.items).toEqual([other])
   })
 
-  it('throws when the answer does not exist', async () => {
+  it('throws when the item does not exist', async () => {
     await expect(
-      sut.execute({ answerId: 'missing-answer', authorId: 'instructor-1' }),
-    ).rejects.toThrow('Answer not found')
+      sut.execute({ answerId: 'missing', authorId: 'author-1' }),
+    ).rejects.toBeInstanceOf(ResourceNotFoundError)
   })
 
-  it('does not delete an answer owned by another author', async () => {
-    const answer = makeAnswer('instructor-1')
-    const answerId = answer.id.toString()
-
-    await inMemoryAnswerRepository.create(answer)
+  it('does not delete an item owned by another author', async () => {
+    const item = makeAnswer({ authorId: new UniqueEntityId('author-1') })
+    await repository.create(item)
 
     await expect(
-      sut.execute({ answerId, authorId: 'instructor-2' }),
-    ).rejects.toThrow('Not authorized to delete this answer')
-    await expect(
-      inMemoryAnswerRepository.findById(answerId),
-    ).resolves.toBe(answer)
+      sut.execute({ answerId: item.id.toString(), authorId: 'author-2' }),
+    ).rejects.toBeInstanceOf(NotAllowedError)
+    expect(repository.items).toEqual([item])
   })
 })

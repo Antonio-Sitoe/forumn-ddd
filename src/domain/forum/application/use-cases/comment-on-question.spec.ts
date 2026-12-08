@@ -1,48 +1,44 @@
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { makeQuestion } from '@/test/repositories/factories/make-question'
 import { InMemoryQuestionRepository } from '@/test/repositories/in-memory-question-repository'
 import { InMemoryQuestionCommentsRepository } from '@/test/repositories/in-memory-question-comments-repository'
-import { makeQuestion } from '@/test/repositories/factories/make-question'
-import { CommentOnQuestion } from './comment-on-question'
+import { CommentOnQuestionUseCase } from './comment-on-question'
 
-let inMemoryQuestionRepository: InMemoryQuestionRepository
-let inMemoryQuestionCommentsRepository: InMemoryQuestionCommentsRepository
-let sut: CommentOnQuestion
+let parents: InMemoryQuestionRepository
+let comments: InMemoryQuestionCommentsRepository
+let sut: CommentOnQuestionUseCase
 
-describe('CommentOnQuestion', () => {
+describe('CommentOnQuestionUseCase', () => {
   beforeEach(() => {
-    inMemoryQuestionRepository = new InMemoryQuestionRepository()
-    inMemoryQuestionCommentsRepository = new InMemoryQuestionCommentsRepository()
-    sut = new CommentOnQuestion(
-      inMemoryQuestionRepository,
-      inMemoryQuestionCommentsRepository,
-    )
+    parents = new InMemoryQuestionRepository()
+    comments = new InMemoryQuestionCommentsRepository()
+    sut = new CommentOnQuestionUseCase(parents, comments)
   })
 
-  it('should be able to comment on a question', async () => {
+  it('creates a comment on an existing question', async () => {
     const question = makeQuestion()
-    await inMemoryQuestionRepository.create(question)
+    await parents.create(question)
 
-    const { QuestionComment } = await sut.execute({
+    const { questionComment } = await sut.execute({
       questionId: question.id.toString(),
-      authorId: 'author-1',
+      authorId: 'comment-author',
       content: 'New comment',
     })
 
-    expect(QuestionComment.content).toBe('New comment')
-    expect(QuestionComment.authorId.toString()).toBe('author-1')
-    expect(QuestionComment.questionId.toString()).toBe(question.id.toString())
-    expect(inMemoryQuestionCommentsRepository.items).toHaveLength(1)
-    expect(inMemoryQuestionCommentsRepository.items[0]).toBe(QuestionComment)
+    expect(questionComment.questionId.equals(question.id)).toBe(true)
+    expect(questionComment.authorId.toString()).toBe('comment-author')
+    expect(questionComment.content).toBe('New comment')
+    expect(comments.items).toEqual([questionComment])
   })
 
-  it('throws when the question does not exist', async () => {
+  it('rejects comments on a missing question', async () => {
     await expect(
       sut.execute({
         questionId: 'missing-question',
-        authorId: 'author-1',
+        authorId: 'comment-author',
         content: 'New comment',
       }),
-    ).rejects.toThrow('Question not found')
-
-    expect(inMemoryQuestionCommentsRepository.items).toHaveLength(0)
+    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+    expect(comments.items).toHaveLength(0)
   })
 })

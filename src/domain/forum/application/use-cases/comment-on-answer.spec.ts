@@ -1,28 +1,23 @@
-import { UniqueEntityId } from '@/core/entities/unique-entity-id'
+import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { makeAnswer } from '@/test/repositories/factories/make-answer'
 import { InMemoryAnswerRepository } from '@/test/repositories/in-memory-answer-repository'
 import { InMemoryAnswerCommentsRepository } from '@/test/repositories/in-memory-answer-comments-repository'
-import { Answer } from '../../enterprise/entities/answer'
-import { CommentOnAnswer } from './comment-on-answer'
+import { CommentOnAnswerUseCase } from './comment-on-answer'
 
-describe('CommentOnAnswer', () => {
-  let answers: InMemoryAnswerRepository
-  let comments: InMemoryAnswerCommentsRepository
-  let sut: CommentOnAnswer
+let parents: InMemoryAnswerRepository
+let comments: InMemoryAnswerCommentsRepository
+let sut: CommentOnAnswerUseCase
 
+describe('CommentOnAnswerUseCase', () => {
   beforeEach(() => {
-    answers = new InMemoryAnswerRepository()
+    parents = new InMemoryAnswerRepository()
     comments = new InMemoryAnswerCommentsRepository()
-    sut = new CommentOnAnswer(answers, comments)
+    sut = new CommentOnAnswerUseCase(parents, comments)
   })
 
   it('creates a comment on an existing answer', async () => {
-    const answer = Answer.create({
-      authorId: new UniqueEntityId('answer-author'),
-      questionId: new UniqueEntityId('question-1'),
-      content: 'Answer',
-      createdAt: new Date(),
-    })
-    await answers.create(answer)
+    const answer = makeAnswer()
+    await parents.create(answer)
 
     const { answerComment } = await sut.execute({
       answerId: answer.id.toString(),
@@ -30,7 +25,7 @@ describe('CommentOnAnswer', () => {
       content: 'New comment',
     })
 
-    expect(answerComment.answerId.toString()).toBe(answer.id.toString())
+    expect(answerComment.answerId.equals(answer.id)).toBe(true)
     expect(answerComment.authorId.toString()).toBe('comment-author')
     expect(answerComment.content).toBe('New comment')
     expect(comments.items).toEqual([answerComment])
@@ -43,7 +38,7 @@ describe('CommentOnAnswer', () => {
         authorId: 'comment-author',
         content: 'New comment',
       }),
-    ).rejects.toThrow('Answer not found')
+    ).rejects.toBeInstanceOf(ResourceNotFoundError)
     expect(comments.items).toHaveLength(0)
   })
 })

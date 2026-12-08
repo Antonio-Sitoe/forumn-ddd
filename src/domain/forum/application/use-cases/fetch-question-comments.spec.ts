@@ -1,28 +1,21 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
+import { makeQuestionComment } from '@/test/repositories/factories/make-question-comment'
 import { InMemoryQuestionCommentsRepository } from '@/test/repositories/in-memory-question-comments-repository'
-import { QuestionComment } from '../../enterprise/entities/question-comment'
-import { FetchQuestionCommentsUseCase } from './fetch-question-comment'
+import { FetchQuestionCommentsUseCase } from './fetch-question-comments'
+
+let comments: InMemoryQuestionCommentsRepository
+let sut: FetchQuestionCommentsUseCase
 
 describe('FetchQuestionCommentsUseCase', () => {
-  let comments: InMemoryQuestionCommentsRepository
-  let sut: FetchQuestionCommentsUseCase
-
   beforeEach(() => {
     comments = new InMemoryQuestionCommentsRepository()
     sut = new FetchQuestionCommentsUseCase(comments)
   })
 
   it('fetches the requested page of comments for the question', async () => {
-    const makeComment = (questionId: string, content: string) =>
-      QuestionComment.create({
-        questionId: new UniqueEntityId(questionId),
-        authorId: new UniqueEntityId('author-1'),
-        content,
-      })
-    await comments.create(makeComment('other-question', 'Unrelated comment'))
-    const questionComments = Array.from({ length: 11 }, (_, index) =>
-      makeComment('question-1', `Comment ${index + 1}`),
-    )
+    const questionId = new UniqueEntityId('question-1')
+    await comments.create(makeQuestionComment({ questionId: new UniqueEntityId('other-question') }))
+    const questionComments = Array.from({ length: 11 }, () => makeQuestionComment({ questionId }))
     for (const comment of questionComments) {
       await comments.create(comment)
     }
