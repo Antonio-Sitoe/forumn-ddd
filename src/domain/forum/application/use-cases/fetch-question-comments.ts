@@ -1,14 +1,16 @@
 import { QuestionComment } from '../../enterprise/entities/question-comment'
 import { QuestionCommentRepository } from '../repositories/question-comment-repository'
+import { Either, right } from '@/core/either'
 
 interface FetchQuestionCommentsRequest {
   questionId: string
   page: number
 }
 
-interface FetchQuestionCommentsResponse {
-  questionComments: QuestionComment[]
-}
+type FetchQuestionCommentsResponse = Either<
+  null,
+  { questionComments: QuestionComment[] }
+>
 
 export class FetchQuestionCommentsUseCase {
   constructor(private questionCommentRepository: QuestionCommentRepository) {}
@@ -22,6 +24,6 @@ export class FetchQuestionCommentsUseCase {
       { page },
     )
 
-    return { questionComments }
+    return right({ questionComments })
   }
 }

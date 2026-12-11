@@ -23,13 +23,14 @@ describe('FetchQuestionCommentsUseCase', () => {
     const firstPage = await sut.execute({ questionId: 'question-1', page: 1 })
     const secondPage = await sut.execute({ questionId: 'question-1', page: 2 })
 
-    expect(firstPage.questionComments).toEqual(questionComments.slice(0, 10))
-    expect(secondPage.questionComments).toEqual(questionComments.slice(10))
+    expect(firstPage.value).toEqual({ questionComments: questionComments.slice(0, 10) })
+    expect(secondPage.value).toEqual({ questionComments: questionComments.slice(10) })
   })
 
   it('returns an empty list when the question has no comments', async () => {
-    await expect(
-      sut.execute({ questionId: 'missing-question', page: 1 }),
-    ).resolves.toEqual({ questionComments: [] })
+    const result = await sut.execute({ questionId: 'missing-question', page: 1 })
+
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({ questionComments: [] })
   })
 })

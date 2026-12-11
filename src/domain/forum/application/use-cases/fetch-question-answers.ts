@@ -1,14 +1,13 @@
 import { Answer } from '@/domain/forum/enterprise/entities/answer'
 import { AnswerRepository } from '../repositories/answer-repository'
+import { Either, right } from '@/core/either'
 
 interface FetchQuestionAnswersRequest {
   page: number
   questionId: string
 }
 
-interface FetchQuestionAnswersResponse {
-  answers: Answer[]
-}
+type FetchQuestionAnswersResponse = Either<null, { answers: Answer[] }>
 
 export class FetchQuestionAnswersUseCase {
   constructor(private answerRepository: AnswerRepository) {}
@@ -18,6 +17,6 @@ export class FetchQuestionAnswersUseCase {
     questionId,
   }: FetchQuestionAnswersRequest): Promise<FetchQuestionAnswersResponse> {
     const answers = await this.answerRepository.findMany(questionId, { page })
-    return { answers }
+    return right({ answers })
   }
 }

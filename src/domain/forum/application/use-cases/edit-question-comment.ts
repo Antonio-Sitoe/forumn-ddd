@@ -2,6 +2,7 @@ import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { QuestionComment } from '../../enterprise/entities/question-comment'
 import { QuestionCommentRepository } from '../repositories/question-comment-repository'
+import { Either, left, right } from '@/core/either'
 
 interface EditQuestionCommentRequest {
   commentId: string
@@ -9,9 +10,10 @@ interface EditQuestionCommentRequest {
   content: string
 }
 
-interface EditQuestionCommentResponse {
-  questionComment: QuestionComment
-}
+type EditQuestionCommentResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  { questionComment: QuestionComment }
+>
 
 export class EditQuestionCommentUseCase {
   constructor(private repository: QuestionCommentRepository) {}
@@ -19,17 +21,17 @@ export class EditQuestionCommentUseCase {
   async execute({ commentId, authorId, content }: EditQuestionCommentRequest): Promise<EditQuestionCommentResponse> {
     const questionComment = await this.repository.findById(commentId)
     if (!questionComment) {
-      throw new ResourceNotFoundError('Comment')
+      return left(new ResourceNotFoundError('Comment'))
     }
 
     if (questionComment.authorId.toString() !== authorId) {
-      throw new NotAllowedError()
+      return left(new NotAllowedError())
     }
 
     questionComment.content = content
 
     await this.repository.save(questionComment)
 
-    return { questionComment }
+    return right({ questionComment })
   }
 }

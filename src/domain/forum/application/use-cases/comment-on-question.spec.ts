@@ -19,26 +19,30 @@ describe('CommentOnQuestionUseCase', () => {
     const question = makeQuestion()
     await parents.create(question)
 
-    const { questionComment } = await sut.execute({
+    const result = await sut.execute({
       questionId: question.id.toString(),
       authorId: 'comment-author',
       content: 'New comment',
     })
+    const questionComment = comments.items[0]
 
-    expect(questionComment.questionId.equals(question.id)).toBe(true)
-    expect(questionComment.authorId.toString()).toBe('comment-author')
-    expect(questionComment.content).toBe('New comment')
-    expect(comments.items).toEqual([questionComment])
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({ questionComment })
+    expect(comments.items).toHaveLength(1)
+    expect(questionComment?.questionId.equals(question.id)).toBe(true)
+    expect(questionComment?.authorId.toString()).toBe('comment-author')
+    expect(questionComment?.content).toBe('New comment')
   })
 
   it('rejects comments on a missing question', async () => {
-    await expect(
-      sut.execute({
-        questionId: 'missing-question',
-        authorId: 'comment-author',
-        content: 'New comment',
-      }),
-    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+    const result = await sut.execute({
+      questionId: 'missing-question',
+      authorId: 'comment-author',
+      content: 'New comment',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
     expect(comments.items).toHaveLength(0)
   })
 })

@@ -1,29 +1,36 @@
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { AnswerCommentRepository } from '../repositories/answer-comment-repository'
+import { Either, left, right } from '@/core/either'
 
 interface DeleteAnswerCommentRequest {
   commentId: string
   authorId: string
 }
 
-type DeleteAnswerCommentResponse = Record<string, never>
+type DeleteAnswerCommentResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  {}
+>
 
 export class DeleteAnswerCommentUseCase {
   constructor(private repository: AnswerCommentRepository) {}
 
-  async execute({ commentId, authorId }: DeleteAnswerCommentRequest): Promise<DeleteAnswerCommentResponse> {
+  async execute({
+    commentId,
+    authorId,
+  }: DeleteAnswerCommentRequest): Promise<DeleteAnswerCommentResponse> {
     const item = await this.repository.findById(commentId)
     if (!item) {
-      throw new ResourceNotFoundError('Comment')
+      return left(new ResourceNotFoundError('Comment'))
     }
 
     if (item.authorId.toString() !== authorId) {
-      throw new NotAllowedError()
+      return left(new NotAllowedError())
     }
 
     await this.repository.delete(item)
 
-    return {}
+    return right({})
   }
 }

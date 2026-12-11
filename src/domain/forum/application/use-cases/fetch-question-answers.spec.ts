@@ -25,16 +25,14 @@ describe('FetchQuestionAnswersUseCase', () => {
     const firstPage = await sut.execute({ questionId: 'question-1', page: 1 })
     const secondPage = await sut.execute({ questionId: 'question-1', page: 2 })
 
-    expect(firstPage.answers).toEqual(questionAnswers.slice(0, 10))
-    expect(secondPage.answers).toEqual(questionAnswers.slice(10))
+    expect(firstPage.value).toEqual({ answers: questionAnswers.slice(0, 10) })
+    expect(secondPage.value).toEqual({ answers: questionAnswers.slice(10) })
   })
 
   it('returns an empty list when the question has no answers', async () => {
-    const { answers: result } = await sut.execute({
-      questionId: 'question-1',
-      page: 1,
-    })
+    const result = await sut.execute({ questionId: 'question-1', page: 1 })
 
-    expect(result).toEqual([])
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({ answers: [] })
   })
 })

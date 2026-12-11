@@ -17,14 +17,16 @@ describe('GetQuestionBySlugUseCase', () => {
     const newQuestion = makeQuestion({ slug: Slug.create('example-question') })
     await questions.create(newQuestion)
 
-    const { question } = await sut.execute({ slug: 'example-question' })
+    const result = await sut.execute({ slug: 'example-question' })
 
-    expect(question).toBe(newQuestion)
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({ question: newQuestion })
   })
 
-  it('throws when no question has the slug', async () => {
-    await expect(
-      sut.execute({ slug: 'missing-slug' }),
-    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+  it('returns a ResourceNotFoundError when no question has the slug', async () => {
+    const result = await sut.execute({ slug: 'missing-slug' })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
   })
 })

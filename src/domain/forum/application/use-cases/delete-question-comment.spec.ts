@@ -20,25 +20,37 @@ describe('DeleteQuestionCommentUseCase', () => {
     await repository.create(item)
     await repository.create(other)
 
-    await expect(
-      sut.execute({ commentId: item.id.toString(), authorId: 'author-1' }),
-    ).resolves.toEqual({})
+    const result = await sut.execute({
+      commentId: item.id.toString(),
+      authorId: 'author-1',
+    })
+
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({})
     expect(repository.items).toEqual([other])
   })
 
-  it('throws when the item does not exist', async () => {
-    await expect(
-      sut.execute({ commentId: 'missing', authorId: 'author-1' }),
-    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+  it('returns a ResourceNotFoundError when the item does not exist', async () => {
+    const result = await sut.execute({
+      commentId: 'missing',
+      authorId: 'author-1',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
   })
 
   it('does not delete an item owned by another author', async () => {
     const item = makeQuestionComment({ authorId: new UniqueEntityId('author-1') })
     await repository.create(item)
 
-    await expect(
-      sut.execute({ commentId: item.id.toString(), authorId: 'author-2' }),
-    ).rejects.toBeInstanceOf(NotAllowedError)
+    const result = await sut.execute({
+      commentId: item.id.toString(),
+      authorId: 'author-2',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(NotAllowedError)
     expect(repository.items).toEqual([item])
   })
 })

@@ -1,14 +1,16 @@
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { Question } from '../../enterprise/entities/question'
 import { QuestionRepository } from '../repositories/question-repository'
+import { Either, left, right } from '@/core/either'
 
 interface GetQuestionBySlugRequest {
   slug: string
 }
 
-interface GetQuestionBySlugResponse {
-  question: Question
-}
+type GetQuestionBySlugResponse = Either<
+  ResourceNotFoundError,
+  { question: Question }
+>
 
 export class GetQuestionBySlugUseCase {
   constructor(private questionRepository: QuestionRepository) {}
@@ -18,9 +20,9 @@ export class GetQuestionBySlugUseCase {
   }: GetQuestionBySlugRequest): Promise<GetQuestionBySlugResponse> {
     const question = await this.questionRepository.findBySlug(slug)
     if (!question) {
-      throw new ResourceNotFoundError('Question')
+      return left(new ResourceNotFoundError('Question'))
     }
 
-    return { question }
+    return right({ question })
   }
 }

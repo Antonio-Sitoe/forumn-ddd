@@ -3,6 +3,7 @@ import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { AnswerComment } from '../../enterprise/entities/answer-comment'
 import { AnswerCommentRepository } from '../repositories/answer-comment-repository'
 import { AnswerRepository } from '../repositories/answer-repository'
+import { Either, left, right } from '@/core/either'
 
 interface CommentOnAnswerRequest {
   answerId: string
@@ -10,9 +11,10 @@ interface CommentOnAnswerRequest {
   content: string
 }
 
-interface CommentOnAnswerResponse {
-  answerComment: AnswerComment
-}
+type CommentOnAnswerResponse = Either<
+  ResourceNotFoundError,
+  { answerComment: AnswerComment }
+>
 
 export class CommentOnAnswerUseCase {
   constructor(
@@ -27,7 +29,7 @@ export class CommentOnAnswerUseCase {
   }: CommentOnAnswerRequest): Promise<CommentOnAnswerResponse> {
     const answer = await this.answerRepository.findById(answerId)
     if (!answer) {
-      throw new ResourceNotFoundError('Answer')
+      return left(new ResourceNotFoundError('Answer'))
     }
 
     const answerComment = AnswerComment.create({
@@ -38,6 +40,6 @@ export class CommentOnAnswerUseCase {
 
     await this.answerCommentRepository.create(answerComment)
 
-    return { answerComment }
+    return right({ answerComment })
   }
 }

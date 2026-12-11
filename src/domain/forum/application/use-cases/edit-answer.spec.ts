@@ -18,21 +18,28 @@ describe('EditAnswerUseCase', () => {
     const item = makeAnswer({ authorId: new UniqueEntityId('author-1') })
     await repository.create(item)
 
-    const { answer } = await sut.execute({
+    const result = await sut.execute({
       answerId: item.id.toString(),
       authorId: 'author-1',
       content: 'new content',
     })
 
-    expect(answer.content).toBe('new content')
-    expect(answer.updatedAt).toBeInstanceOf(Date)
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({ answer: item })
+    expect(item.content).toBe('new content')
+    expect(item.updatedAt).toBeInstanceOf(Date)
     expect(repository.items[0]?.content).toBe('new content')
   })
 
-  it('throws when the item does not exist', async () => {
-    await expect(
-      sut.execute({ answerId: 'missing', authorId: 'author-1', content: 'x' }),
-    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+  it('returns a ResourceNotFoundError when the item does not exist', async () => {
+    const result = await sut.execute({
+      answerId: 'missing',
+      authorId: 'author-1',
+      content: 'x',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
   })
 
   it('does not edit an item owned by another author', async () => {
@@ -42,13 +49,14 @@ describe('EditAnswerUseCase', () => {
     })
     await repository.create(item)
 
-    await expect(
-      sut.execute({
-        answerId: item.id.toString(),
-        authorId: 'author-2',
-        content: 'new content',
-      }),
-    ).rejects.toBeInstanceOf(NotAllowedError)
+    const result = await sut.execute({
+      answerId: item.id.toString(),
+      authorId: 'author-2',
+      content: 'new content',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(NotAllowedError)
     expect(item.content).toBe('original')
     expect(item.updatedAt).toBeUndefined()
   })

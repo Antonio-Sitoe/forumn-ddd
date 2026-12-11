@@ -18,43 +18,47 @@ describe('EditQuestionUseCase', () => {
     const question = makeQuestion({ authorId: new UniqueEntityId('author-1') })
     await questions.create(question)
 
-    const { question: edited } = await sut.execute({
+    const result = await sut.execute({
       questionId: question.id.toString(),
       authorId: 'author-1',
       title: 'New title',
       content: 'new content',
     })
 
-    expect(edited.title).toBe('New title')
-    expect(edited.slug.value).toBe('new-title')
-    expect(edited.content).toBe('new content')
-    expect(edited.updatedAt).toBeInstanceOf(Date)
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({ question })
+    expect(question.title).toBe('New title')
+    expect(question.slug.value).toBe('new-title')
+    expect(question.content).toBe('new content')
+    expect(question.updatedAt).toBeInstanceOf(Date)
     await expect(questions.findBySlug('new-title')).resolves.toBe(question)
   })
 
-  it('throws when the question does not exist', async () => {
-    await expect(
-      sut.execute({
-        questionId: 'missing-question',
-        authorId: 'author-1',
-        title: 'New title',
-        content: 'new content',
-      }),
-    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+  it('returns a ResourceNotFoundError when the question does not exist', async () => {
+    const result = await sut.execute({
+      questionId: 'missing-question',
+      authorId: 'author-1',
+      title: 'New title',
+      content: 'new content',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
   })
 
   it('does not edit a question owned by another author', async () => {
     const question = makeQuestion({ authorId: new UniqueEntityId('author-1') })
     await questions.create(question)
 
-    await expect(
-      sut.execute({
-        questionId: question.id.toString(),
-        authorId: 'author-2',
-        title: 'New title',
-        content: 'new content',
-      }),
-    ).rejects.toBeInstanceOf(NotAllowedError)
+    const result = await sut.execute({
+      questionId: question.id.toString(),
+      authorId: 'author-2',
+      title: 'New title',
+      content: 'new content',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(NotAllowedError)
     expect(question.updatedAt).toBeUndefined()
   })
 })

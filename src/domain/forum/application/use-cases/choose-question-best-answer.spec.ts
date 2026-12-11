@@ -24,37 +24,41 @@ describe('ChooseQuestionBestAnswerUseCase', () => {
     await questions.create(question)
     await answers.create(answer)
 
-    const { question: result } = await sut.execute({
+    const result = await sut.execute({
       questionId: question.id.toString(),
       answerId: answer.id.toString(),
       authorId: 'student-1',
     })
 
-    expect(result.bestAnswerId?.equals(answer.id)).toBe(true)
-    expect(result.updatedAt).toBeInstanceOf(Date)
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({ question })
+    expect(question.bestAnswerId?.equals(answer.id)).toBe(true)
+    expect(question.updatedAt).toBeInstanceOf(Date)
   })
 
-  it('throws when the answer does not exist', async () => {
-    await expect(
-      sut.execute({
-        questionId: 'question-1',
-        answerId: 'missing-answer',
-        authorId: 'student-1',
-      }),
-    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+  it('returns a ResourceNotFoundError when the answer does not exist', async () => {
+    const result = await sut.execute({
+      questionId: 'question-1',
+      answerId: 'missing-answer',
+      authorId: 'student-1',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
   })
 
-  it('throws when the question does not exist', async () => {
+  it('returns a ResourceNotFoundError when the question does not exist', async () => {
     const answer = makeAnswer()
     await answers.create(answer)
 
-    await expect(
-      sut.execute({
-        questionId: 'missing-question',
-        answerId: answer.id.toString(),
-        authorId: 'student-1',
-      }),
-    ).rejects.toBeInstanceOf(ResourceNotFoundError)
+    const result = await sut.execute({
+      questionId: 'missing-question',
+      answerId: answer.id.toString(),
+      authorId: 'student-1',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError)
   })
 
   it('rejects an answer that belongs to another question', async () => {
@@ -63,13 +67,14 @@ describe('ChooseQuestionBestAnswerUseCase', () => {
     await questions.create(question)
     await answers.create(answer)
 
-    await expect(
-      sut.execute({
-        questionId: question.id.toString(),
-        answerId: answer.id.toString(),
-        authorId: 'student-1',
-      }),
-    ).rejects.toBeInstanceOf(NotAllowedError)
+    const result = await sut.execute({
+      questionId: question.id.toString(),
+      answerId: answer.id.toString(),
+      authorId: 'student-1',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(NotAllowedError)
     expect(question.bestAnswerId).toBeUndefined()
   })
 
@@ -79,13 +84,14 @@ describe('ChooseQuestionBestAnswerUseCase', () => {
     await questions.create(question)
     await answers.create(answer)
 
-    await expect(
-      sut.execute({
-        questionId: question.id.toString(),
-        answerId: answer.id.toString(),
-        authorId: 'student-2',
-      }),
-    ).rejects.toBeInstanceOf(NotAllowedError)
+    const result = await sut.execute({
+      questionId: question.id.toString(),
+      answerId: answer.id.toString(),
+      authorId: 'student-2',
+    })
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(NotAllowedError)
     expect(question.bestAnswerId).toBeUndefined()
   })
 })

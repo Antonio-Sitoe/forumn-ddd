@@ -23,13 +23,14 @@ describe('FetchRecentTopicsUseCase', () => {
     const firstPage = await sut.execute({ page: 1 })
     const secondPage = await sut.execute({ page: 2 })
 
-    expect(firstPage.questions).toEqual(newestFirst.slice(0, 10))
-    expect(secondPage.questions).toEqual(newestFirst.slice(10))
+    expect(firstPage.value).toEqual({ questions: newestFirst.slice(0, 10) })
+    expect(secondPage.value).toEqual({ questions: newestFirst.slice(10) })
   })
 
   it('returns an empty list when the requested page has no topics', async () => {
-    const { questions: result } = await sut.execute({ page: 1 })
+    const result = await sut.execute({ page: 1 })
 
-    expect(result).toEqual([])
+    expect(result.isRight()).toBe(true)
+    expect(result.value).toEqual({ questions: [] })
   })
 })
