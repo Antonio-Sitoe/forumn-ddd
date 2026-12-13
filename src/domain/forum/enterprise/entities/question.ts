@@ -1,30 +1,45 @@
-import { Entity } from '@/core/entities/entities'
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 import { Slug } from './value-objects/slug'
+import { AggregateRoot } from '@/core/entities/aggregate-root'
+import { QuestionAttachment } from './question-attachment'
 
 export interface QuestionProps {
-  title: string
   slug: Slug
+  title: string
   content: string
-  authorId: UniqueEntityId
-  bestAnswerId?: UniqueEntityId
   createdAt: Date
   updatedAt?: Date
+  authorId: UniqueEntityId
+  bestAnswerId?: UniqueEntityId
+  attachments: QuestionAttachment[]
 }
 
-export class Question extends Entity<QuestionProps> {
+export class Question extends AggregateRoot<QuestionProps> {
   get title() {
     return this.props.title
   }
 
   set title(title: string) {
     this.props.title = title
-    this.props.slug = Slug.createFromText(title)
     this.touch()
   }
 
   get slug() {
     return this.props.slug
+  }
+
+  set slug(slug: Slug) {
+    this.props.slug = slug
+    this.touch()
+  }
+
+  get attachments() {
+    return this.props.attachments
+  }
+
+  set attachments(attachments: QuestionAttachment[]) {
+    this.props.attachments = attachments
+    this.touch()
   }
 
   get content() {
@@ -66,9 +81,10 @@ export class Question extends Entity<QuestionProps> {
   }
 
   static create(
-    props: Omit<QuestionProps, 'createdAt' | 'slug'> & {
+    props: Omit<QuestionProps, 'createdAt' | 'slug' | 'attachments'> & {
       createdAt?: Date
       slug?: Slug
+      attachments?: QuestionAttachment[]
     },
     id?: UniqueEntityId,
   ) {
@@ -77,6 +93,7 @@ export class Question extends Entity<QuestionProps> {
         ...props,
         slug: props.slug ?? Slug.createFromText(props.title),
         createdAt: props.createdAt ?? new Date(),
+        attachments: props.attachments ?? [],
       },
       id,
     )

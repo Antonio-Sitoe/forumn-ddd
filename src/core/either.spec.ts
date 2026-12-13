@@ -1,4 +1,3 @@
-import { error } from 'node:console'
 import { Either, left, right } from './either'
 
 const doSomething = (x: boolean): Either<string, string> => {

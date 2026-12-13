@@ -26,7 +26,7 @@ describe('DeleteAnswerUseCase', () => {
     })
 
     expect(result.isRight()).toBe(true)
-    expect(result.value).toEqual({})
+    expect(result.value).toBeNull()
     expect(repository.items).toEqual([other])
   })
 

@@ -1,5 +1,6 @@
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { findOwnedResource } from '@/core/helpers/find-owned-resource'
 import { AnswerCommentRepository } from '../repositories/answer-comment-repository'
 import { Either, left, right } from '@/core/either'
 
@@ -10,7 +11,7 @@ interface DeleteAnswerCommentRequest {
 
 type DeleteAnswerCommentResponse = Either<
   ResourceNotFoundError | NotAllowedError,
-  {}
+  null
 >
 
 export class DeleteAnswerCommentUseCase {
@@ -20,17 +21,17 @@ export class DeleteAnswerCommentUseCase {
     commentId,
     authorId,
   }: DeleteAnswerCommentRequest): Promise<DeleteAnswerCommentResponse> {
-    const item = await this.repository.findById(commentId)
-    if (!item) {
-      return left(new ResourceNotFoundError('Comment'))
+    const found = await findOwnedResource(
+      () => this.repository.findById(commentId),
+      authorId,
+      'Comment',
+    )
+    if (found.isLeft()) {
+      return left(found.value)
     }
 
-    if (item.authorId.toString() !== authorId) {
-      return left(new NotAllowedError())
-    }
+    await this.repository.delete(found.value)
 
-    await this.repository.delete(item)
-
-    return right({})
+    return right(null)
   }
 }

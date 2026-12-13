@@ -1,7 +1,12 @@
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { InvalidInputError } from '@/core/errors/invalid-input-error'
+import { findOwnedResource } from '@/core/helpers/find-owned-resource'
+import { isBlank } from '@/core/helpers/is-blank'
+import { Slug } from '../../enterprise/entities/value-objects/slug'
 import { Question } from '../../enterprise/entities/question'
 import { QuestionRepository } from '../repositories/question-repository'
+import { generateUniqueSlug } from '../services/generate-unique-slug'
 import { Either, left, right } from '@/core/either'
 
 interface EditQuestionRequest {
@@ -12,7 +17,7 @@ interface EditQuestionRequest {
 }
 
 type EditQuestionResponse = Either<
-  ResourceNotFoundError | NotAllowedError,
+  ResourceNotFoundError | NotAllowedError | InvalidInputError,
   { question: Question }
 >
 
@@ -25,16 +30,33 @@ export class EditQuestionUseCase {
     title,
     content,
   }: EditQuestionRequest): Promise<EditQuestionResponse> {
-    const question = await this.questionRepository.findById(questionId)
-    if (!question) {
-      return left(new ResourceNotFoundError('Question'))
+    if (isBlank(title) || !Slug.isValidText(title)) {
+      return left(new InvalidInputError('title'))
     }
 
-    if (question.authorId.toString() !== authorId) {
-      return left(new NotAllowedError())
+    if (isBlank(content)) {
+      return left(new InvalidInputError('content'))
     }
 
-    question.title = title
+    const found = await findOwnedResource(
+      () => this.questionRepository.findById(questionId),
+      authorId,
+      'Question',
+    )
+    if (found.isLeft()) {
+      return left(found.value)
+    }
+
+    const question = found.value
+
+    if (title !== question.title) {
+      question.title = title
+      question.slug = await generateUniqueSlug(
+        title,
+        this.questionRepository,
+        question.id.toString(),
+      )
+    }
     question.content = content
 
     await this.questionRepository.save(question)

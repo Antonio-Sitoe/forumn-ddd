@@ -1,32 +1,23 @@
-import eslint from "@eslint/js";
-import babelParser from "@babel/eslint-parser";
-import globals from "globals";
+import eslint from '@eslint/js'
+import tseslint from 'typescript-eslint'
+import prettier from 'eslint-config-prettier'
+import globals from 'globals'
 
-export default [
+export default tseslint.config(
+  { ignores: ['dist/**', 'node_modules/**', 'coverage/**'] },
+  eslint.configs.recommended,
+  ...tseslint.configs.recommended,
+  prettier,
   {
-    ignores: ["dist/**", "node_modules/**"],
-  },
-  {
-    files: ["**/*.ts"],
+    files: ['**/*.ts'],
     languageOptions: {
-      parser: babelParser,
-      parserOptions: {
-        requireConfigFile: false,
-        babelOptions: {
-          parserOpts: {
-            plugins: ["typescript"],
-          },
-        },
-      },
-      globals: {
-        ...globals.node,
-        ...globals.vitest,
-      },
+      globals: { ...globals.node, ...globals.vitest },
     },
     rules: {
-      ...eslint.configs.recommended.rules,
-      "no-undef": "off",
-      "no-unused-vars": "off",
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_' },
+      ],
     },
   },
-];
+)

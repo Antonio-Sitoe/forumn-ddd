@@ -1,7 +1,9 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
+import { InvalidInputError } from '@/core/errors/invalid-input-error'
+import { isBlank } from '@/core/helpers/is-blank'
 import { Answer } from '../../enterprise/entities/answer'
 import { AnswerRepository } from '../repositories/answer-repository'
-import { Either, right } from '@/core/either'
+import { Either, left, right } from '@/core/either'
 
 interface AnswerQuestionRequest {
   questionId: string
@@ -9,7 +11,7 @@ interface AnswerQuestionRequest {
   content: string
 }
 
-type AnswerQuestionResponse = Either<null, { answer: Answer }>
+type AnswerQuestionResponse = Either<InvalidInputError, { answer: Answer }>
 
 export class AnswerQuestionUseCase {
   constructor(private answerRepository: AnswerRepository) {}
@@ -19,6 +21,9 @@ export class AnswerQuestionUseCase {
     instructorId,
     questionId,
   }: AnswerQuestionRequest): Promise<AnswerQuestionResponse> {
+    if (isBlank(content)) {
+      return left(new InvalidInputError('content'))
+    }
     const answer = Answer.create({
       content,
       authorId: new UniqueEntityId(instructorId),

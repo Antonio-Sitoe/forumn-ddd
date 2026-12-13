@@ -1,5 +1,6 @@
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { NotAllowedError } from '@/core/errors/not-allowed-error'
+import { findOwnedResource } from '@/core/helpers/find-owned-resource'
 import { QuestionRepository } from '../repositories/question-repository'
 import { Either, left, right } from '@/core/either'
 
@@ -8,23 +9,29 @@ interface DeleteQuestionRequest {
   authorId: string
 }
 
-type DeleteQuestionResponse = Either<ResourceNotFoundError | NotAllowedError, {}>
+type DeleteQuestionResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  null
+>
 
 export class DeleteQuestionUseCase {
   constructor(private repository: QuestionRepository) {}
 
-  async execute({ questionId, authorId }: DeleteQuestionRequest): Promise<DeleteQuestionResponse> {
-    const item = await this.repository.findById(questionId)
-    if (!item) {
-      return left(new ResourceNotFoundError('Question'))
+  async execute({
+    questionId,
+    authorId,
+  }: DeleteQuestionRequest): Promise<DeleteQuestionResponse> {
+    const found = await findOwnedResource(
+      () => this.repository.findById(questionId),
+      authorId,
+      'Question',
+    )
+    if (found.isLeft()) {
+      return left(found.value)
     }
 
-    if (item.authorId.toString() !== authorId) {
-      return left(new NotAllowedError())
-    }
+    await this.repository.delete(found.value)
 
-    await this.repository.delete(item)
-
-    return right({})
+    return right(null)
   }
 }

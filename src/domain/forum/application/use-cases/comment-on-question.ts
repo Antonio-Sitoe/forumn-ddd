@@ -1,5 +1,7 @@
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
+import { InvalidInputError } from '@/core/errors/invalid-input-error'
+import { isBlank } from '@/core/helpers/is-blank'
 import { QuestionComment } from '../../enterprise/entities/question-comment'
 import { QuestionCommentRepository } from '../repositories/question-comment-repository'
 import { QuestionRepository } from '../repositories/question-repository'
@@ -12,7 +14,7 @@ interface CommentOnQuestionRequest {
 }
 
 type CommentOnQuestionResponse = Either<
-  ResourceNotFoundError,
+  ResourceNotFoundError | InvalidInputError,
   { questionComment: QuestionComment }
 >
 
@@ -27,6 +29,9 @@ export class CommentOnQuestionUseCase {
     authorId,
     content,
   }: CommentOnQuestionRequest): Promise<CommentOnQuestionResponse> {
+    if (isBlank(content)) {
+      return left(new InvalidInputError('content'))
+    }
     const question = await this.questionRepository.findById(questionId)
     if (!question) {
       return left(new ResourceNotFoundError('Question'))
