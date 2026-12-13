@@ -56,6 +56,8 @@ export class EditQuestionUseCase {
       return left(found.value)
     }
 
+    const question = found.value
+
     const currentQuestionAttachments =
       await this.questionAttachmentRepository.findManyByQuestionId(questionId)
 
@@ -63,17 +65,14 @@ export class EditQuestionUseCase {
       currentQuestionAttachments,
     )
 
-    const questionAttachments =
-      attachmentsIds?.map((id) => {
-        return QuestionAttachment.create({
-          attachmentId: new UniqueEntityId(id),
-          questionId: question.id,
-        })
-      }) ?? []
+    const questionAttachments = attachmentsIds.map((id) =>
+      QuestionAttachment.create({
+        attachmentId: new UniqueEntityId(id),
+        questionId: question.id,
+      }),
+    )
 
     questionAttachmentList.update(questionAttachments)
-
-    const question = found.value
 
     if (title !== question.title) {
       question.title = title

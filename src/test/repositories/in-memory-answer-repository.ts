@@ -2,6 +2,7 @@ import {
   PaginationParams,
   PER_PAGE,
 } from '@/core/repositories/interfaces/pagination'
+import { DomainEvents } from '@/core/events/domain-events'
 import { Answer } from '@/domain/forum/enterprise/entities/answer'
 import { AnswerRepository } from '@/domain/forum/application/repositories/answer-repository'
 
@@ -10,6 +11,8 @@ export class InMemoryAnswerRepository implements AnswerRepository {
 
   async create(answer: Answer): Promise<void> {
     this.items.push(answer)
+
+    DomainEvents.dispatchEventsForAggregate(answer.id)
   }
 
   async findById(id: string): Promise<Answer | null> {

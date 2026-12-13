@@ -38,7 +38,9 @@ export class ChooseQuestionBestAnswerUseCase {
     }
 
     if (!answer.questionId.equals(question.id)) {
-      return left(new NotAllowedError('Answer does not belong to this question'))
+      return left(
+        new NotAllowedError('Answer does not belong to this question'),
+      )
     }
 
     if (question.authorId.toString() !== authorId) {

@@ -1,5 +1,6 @@
-import { Entity } from '@/core/entities/entities'
+import { AggregateRoot } from '@/core/entities/aggregate-root'
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
+import { AnswerCreatedEvent } from '../events/answer-created-event'
 
 export interface AnswerProps {
   content: string
@@ -9,9 +10,15 @@ export interface AnswerProps {
   updatedAt?: Date
 }
 
-export class Answer extends Entity<AnswerProps> {
+export class Answer extends AggregateRoot<AnswerProps> {
   get content() {
     return this.props.content
+  }
+
+  get excerpt() {
+    return this.content.length > 120
+      ? `${this.content.substring(0, 120).trimEnd()}...`
+      : this.content
   }
 
   set content(content: string) {
@@ -43,6 +50,15 @@ export class Answer extends Entity<AnswerProps> {
     props: Omit<AnswerProps, 'createdAt'> & { createdAt?: Date },
     id?: UniqueEntityId,
   ) {
-    return new Answer({ ...props, createdAt: props.createdAt ?? new Date() }, id)
+    const answer = new Answer(
+      { ...props, createdAt: props.createdAt ?? new Date() },
+      id,
+    )
+
+    if (!id) {
+      answer.addDomainEvent(new AnswerCreatedEvent(answer))
+    }
+
+    return answer
   }
 }

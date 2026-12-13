@@ -16,7 +16,9 @@ describe('DeleteAnswerCommentUseCase', () => {
 
   it('deletes only the requested item when the author owns it', async () => {
     const item = makeAnswerComment({ authorId: new UniqueEntityId('author-1') })
-    const other = makeAnswerComment({ authorId: new UniqueEntityId('author-1') })
+    const other = makeAnswerComment({
+      authorId: new UniqueEntityId('author-1'),
+    })
     await repository.create(item)
     await repository.create(other)
 

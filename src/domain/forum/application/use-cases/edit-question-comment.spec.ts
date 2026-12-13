@@ -15,7 +15,9 @@ describe('EditQuestionCommentUseCase', () => {
   })
 
   it('edits the content when the author owns it', async () => {
-    const item = makeQuestionComment({ authorId: new UniqueEntityId('author-1') })
+    const item = makeQuestionComment({
+      authorId: new UniqueEntityId('author-1'),
+    })
     await repository.create(item)
 
     const result = await sut.execute({

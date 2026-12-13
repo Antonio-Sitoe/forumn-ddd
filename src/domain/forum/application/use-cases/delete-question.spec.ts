@@ -31,7 +31,10 @@ describe('DeleteQuestionUseCase', () => {
   })
 
   it('returns a ResourceNotFoundError when the item does not exist', async () => {
-    const result = await sut.execute({ questionId: 'missing', authorId: 'author-1' })
+    const result = await sut.execute({
+      questionId: 'missing',
+      authorId: 'author-1',
+    })
 
     expect(result.isLeft()).toBe(true)
     expect(result.value).toBeInstanceOf(ResourceNotFoundError)

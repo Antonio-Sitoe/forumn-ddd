@@ -9,12 +9,18 @@ interface DeleteAnswerRequest {
   authorId: string
 }
 
-type DeleteAnswerResponse = Either<ResourceNotFoundError | NotAllowedError, null>
+type DeleteAnswerResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  null
+>
 
 export class DeleteAnswerUseCase {
   constructor(private repository: AnswerRepository) {}
 
-  async execute({ answerId, authorId }: DeleteAnswerRequest): Promise<DeleteAnswerResponse> {
+  async execute({
+    answerId,
+    authorId,
+  }: DeleteAnswerRequest): Promise<DeleteAnswerResponse> {
     const found = await findOwnedResource(
       () => this.repository.findById(answerId),
       authorId,

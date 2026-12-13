@@ -14,8 +14,12 @@ describe('FetchAnswerCommentsUseCase', () => {
 
   it('fetches the requested page of comments for the answer', async () => {
     const answerId = new UniqueEntityId('answer-1')
-    await comments.create(makeAnswerComment({ answerId: new UniqueEntityId('other-answer') }))
-    const answerComments = Array.from({ length: 11 }, () => makeAnswerComment({ answerId }))
+    await comments.create(
+      makeAnswerComment({ answerId: new UniqueEntityId('other-answer') }),
+    )
+    const answerComments = Array.from({ length: 11 }, () =>
+      makeAnswerComment({ answerId }),
+    )
     for (const comment of answerComments) {
       await comments.create(comment)
     }
@@ -23,8 +27,12 @@ describe('FetchAnswerCommentsUseCase', () => {
     const firstPage = await sut.execute({ answerId: 'answer-1', page: 1 })
     const secondPage = await sut.execute({ answerId: 'answer-1', page: 2 })
 
-    expect(firstPage.value).toEqual({ answerComments: answerComments.slice(0, 10) })
-    expect(secondPage.value).toEqual({ answerComments: answerComments.slice(10) })
+    expect(firstPage.value).toEqual({
+      answerComments: answerComments.slice(0, 10),
+    })
+    expect(secondPage.value).toEqual({
+      answerComments: answerComments.slice(10),
+    })
   })
 
   it('returns an empty list when the answer has no comments', async () => {

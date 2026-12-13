@@ -27,7 +27,9 @@ export class InMemoryAnswerCommentsRepository implements AnswerCommentRepository
   }
 
   async save(answerComment: AnswerComment): Promise<void> {
-    const index = this.items.findIndex((item) => item.id.equals(answerComment.id))
+    const index = this.items.findIndex((item) =>
+      item.id.equals(answerComment.id),
+    )
     if (index !== -1) {
       this.items[index] = answerComment
     }

@@ -3,9 +3,7 @@ import { NotAllowedError } from '@/core/errors/not-allowed-error'
 import { ResourceNotFoundError } from '@/core/errors/resource-not-found-error'
 import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 
-export async function findOwnedResource<
-  T extends { authorId: UniqueEntityId },
->(
+export async function findOwnedResource<T extends { authorId: UniqueEntityId }>(
   find: () => Promise<T | null>,
   authorId: string,
   resourceName: string,

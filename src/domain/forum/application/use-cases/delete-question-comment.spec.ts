@@ -15,8 +15,12 @@ describe('DeleteQuestionCommentUseCase', () => {
   })
 
   it('deletes only the requested item when the author owns it', async () => {
-    const item = makeQuestionComment({ authorId: new UniqueEntityId('author-1') })
-    const other = makeQuestionComment({ authorId: new UniqueEntityId('author-1') })
+    const item = makeQuestionComment({
+      authorId: new UniqueEntityId('author-1'),
+    })
+    const other = makeQuestionComment({
+      authorId: new UniqueEntityId('author-1'),
+    })
     await repository.create(item)
     await repository.create(other)
 
@@ -41,7 +45,9 @@ describe('DeleteQuestionCommentUseCase', () => {
   })
 
   it('does not delete an item owned by another author', async () => {
-    const item = makeQuestionComment({ authorId: new UniqueEntityId('author-1') })
+    const item = makeQuestionComment({
+      authorId: new UniqueEntityId('author-1'),
+    })
     await repository.create(item)
 
     const result = await sut.execute({

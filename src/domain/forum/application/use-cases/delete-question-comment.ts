@@ -17,7 +17,10 @@ type DeleteQuestionCommentResponse = Either<
 export class DeleteQuestionCommentUseCase {
   constructor(private repository: QuestionCommentRepository) {}
 
-  async execute({ commentId, authorId }: DeleteQuestionCommentRequest): Promise<DeleteQuestionCommentResponse> {
+  async execute({
+    commentId,
+    authorId,
+  }: DeleteQuestionCommentRequest): Promise<DeleteQuestionCommentResponse> {
     const found = await findOwnedResource(
       () => this.repository.findById(commentId),
       authorId,
