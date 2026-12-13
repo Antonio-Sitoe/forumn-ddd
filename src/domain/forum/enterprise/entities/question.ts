@@ -1,7 +1,7 @@
-import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 import { Slug } from './value-objects/slug'
 import { AggregateRoot } from '@/core/entities/aggregate-root'
-import { QuestionAttachment } from './question-attachment'
+import { UniqueEntityId } from '@/core/entities/unique-entity-id'
+import { QuestionAttachmentList } from './question-attachment-list'
 
 export interface QuestionProps {
   slug: Slug
@@ -11,7 +11,7 @@ export interface QuestionProps {
   updatedAt?: Date
   authorId: UniqueEntityId
   bestAnswerId?: UniqueEntityId
-  attachments: QuestionAttachment[]
+  attachments: QuestionAttachmentList
 }
 
 export class Question extends AggregateRoot<QuestionProps> {
@@ -37,7 +37,7 @@ export class Question extends AggregateRoot<QuestionProps> {
     return this.props.attachments
   }
 
-  set attachments(attachments: QuestionAttachment[]) {
+  set attachments(attachments: QuestionAttachmentList) {
     this.props.attachments = attachments
     this.touch()
   }
@@ -84,7 +84,7 @@ export class Question extends AggregateRoot<QuestionProps> {
     props: Omit<QuestionProps, 'createdAt' | 'slug' | 'attachments'> & {
       createdAt?: Date
       slug?: Slug
-      attachments?: QuestionAttachment[]
+      attachments?: QuestionAttachmentList
     },
     id?: UniqueEntityId,
   ) {
@@ -93,7 +93,7 @@ export class Question extends AggregateRoot<QuestionProps> {
         ...props,
         slug: props.slug ?? Slug.createFromText(props.title),
         createdAt: props.createdAt ?? new Date(),
-        attachments: props.attachments ?? [],
+        attachments: props.attachments ?? new QuestionAttachmentList(),
       },
       id,
     )

@@ -7,6 +7,7 @@ import { QuestionRepository } from '../repositories/question-repository'
 import { generateUniqueSlug } from '../services/generate-unique-slug'
 import { Either, left, right } from '@/core/either'
 import { QuestionAttachment } from '../../enterprise/entities/question-attachment'
+import { QuestionAttachmentList } from '../../enterprise/entities/question-attachment-list'
 
 interface CreateQuestionRequest {
   authorId: string
@@ -49,7 +50,8 @@ export class CreateQuestionUseCase {
         })
       }) ?? []
 
-    question.attachments = questionAttachments
+    question.attachments = new QuestionAttachmentList(questionAttachments)
+
     await this.questionRepository.create(question)
 
     return right({ question })

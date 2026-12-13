@@ -8,12 +8,17 @@ import { Question } from '../../enterprise/entities/question'
 import { QuestionRepository } from '../repositories/question-repository'
 import { generateUniqueSlug } from '../services/generate-unique-slug'
 import { Either, left, right } from '@/core/either'
+import { QuestionAttachmentRepository } from '../repositories/question-attachment-repository'
+import { QuestionAttachmentList } from '../../enterprise/entities/question-attachment-list'
+import { QuestionAttachment } from '../../enterprise/entities/question-attachment'
+import { UniqueEntityId } from '@/core/entities/unique-entity-id'
 
 interface EditQuestionRequest {
   questionId: string
   authorId: string
   title: string
   content: string
+  attachmentsIds: string[]
 }
 
 type EditQuestionResponse = Either<
@@ -22,13 +27,17 @@ type EditQuestionResponse = Either<
 >
 
 export class EditQuestionUseCase {
-  constructor(private questionRepository: QuestionRepository) {}
+  constructor(
+    private questionRepository: QuestionRepository,
+    private questionAttachmentRepository: QuestionAttachmentRepository,
+  ) {}
 
   async execute({
     questionId,
     authorId,
     title,
     content,
+    attachmentsIds,
   }: EditQuestionRequest): Promise<EditQuestionResponse> {
     if (isBlank(title) || !Slug.isValidText(title)) {
       return left(new InvalidInputError('title'))
@@ -47,6 +56,23 @@ export class EditQuestionUseCase {
       return left(found.value)
     }
 
+    const currentQuestionAttachments =
+      await this.questionAttachmentRepository.findManyByQuestionId(questionId)
+
+    const questionAttachmentList = new QuestionAttachmentList(
+      currentQuestionAttachments,
+    )
+
+    const questionAttachments =
+      attachmentsIds?.map((id) => {
+        return QuestionAttachment.create({
+          attachmentId: new UniqueEntityId(id),
+          questionId: question.id,
+        })
+      }) ?? []
+
+    questionAttachmentList.update(questionAttachments)
+
     const question = found.value
 
     if (title !== question.title) {
@@ -58,6 +84,7 @@ export class EditQuestionUseCase {
       )
     }
     question.content = content
+    question.attachments = questionAttachmentList
 
     await this.questionRepository.save(question)
 
